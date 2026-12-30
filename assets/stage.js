@@ -164,14 +164,20 @@ class Kit {
 }
 
 const FINE = 48; // samples in a finished still
+function drawer(o) {
+  try { return new THREE.WebGLRenderer(o); } catch {
+    globalThis.__flat = true; const own = { domElement: document.createElement('canvas'), shadowMap: {}, capabilities: { getMaxAnisotropy: () => 1 }, info: { render: {}, memory: {} }, getPixelRatio: () => 1, getRenderTarget: () => null };
+    return new Proxy(own, { get: (t, k) => (k in t ? t[k] : () => undefined), set: (t, k, v) => { t[k] = v; return true; } });
+  }
+}
 export class Stage {
   constructor() {
     this.el = document.createElement('div'); this.el.className = 'stage-in';
-    this.renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: /^#\/(gallery|art)/.test(location.hash) });
+    this.renderer = drawer({ antialias: false, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: /^#\/(gallery|art)/.test(location.hash) });
     this.dpr = clamp(devicePixelRatio || 1, 2, 3); this.renderer.setPixelRatio(this.dpr); this.renderer.setClearColor(0x000000, 1);
     this.layer = document.createElement('div'); this.layer.className = 'lb-layer'; this.layer.setAttribute('aria-hidden', 'true');
     this.read = document.createElement('div'); this.read.className = 'readout'; this.read.setAttribute('aria-live', 'off');
-    this.renderer.domElement.setAttribute('role', 'img'); this.renderer.domElement.tabIndex = 0; this.el.append(this.renderer.domElement, this.layer, this.read);
+    this.renderer.domElement.setAttribute('role', 'img'); this.renderer.domElement.tabIndex = 0; this.el.append(this.renderer.domElement, this.layer, this.read); if (globalThis.__flat) { const p = document.createElement('p'); p.className = 'no3d'; p.textContent = 'This picture needs 3D, and this browser has it switched off. The words, questions and answers all still work. For the pictures, try another browser or turn on graphics acceleration in the settings.'; this.layer.style.display = 'none'; this.el.append(p); }
     this.scene = new THREE.Scene(); this.res = new THREE.Vector2(800, 600); this.studio = new Studio(this.renderer, this.scene);
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.05, 200); this.camera.up.set(0, 0, 1); this.camera.position.set(4, -6, 4);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement); Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.08, enablePan: false, minDistance: 2, maxDistance: 60, rotateSpeed: 0.7, zoomSpeed: 0.6, maxPolarAngle: Math.PI * 0.497 }); this.controls.enableZoom = false;

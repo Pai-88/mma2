@@ -1,7 +1,7 @@
 import { C, THREE, clamp, smooth, lerp, rng } from '../assets/stage.js';
 const PI = Math.PI, range = (n, f) => Array.from({ length: n }, (_, i) => f(i)), f2 = (v) => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2), pick = (c, a, b) => (c ? a : b);
 
-function cells(k, color, max, n = 8) {
+export function cells(k, color, max, n = 8) {
   const F = 6 * n * n * 6, pos = new Float32Array(max * F * 3), nor = new Float32Array(max * F * 3), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setDrawRange(0, 0);
   const b = k.ball([0, 0, 0], 0.001, color), mat = b.mesh.material; b.show(false); mat.userData.u.uGloss.value = 0; mat.userData.u.uCrease.value = 1; const mesh = k.add(new THREE.Mesh(g, mat)); mesh.frustumCulled = false;
   const api = { mesh, show(v) { mesh.visible = !!v; return api; }, color(c) { b.color(c); return api; }, set(maps) {
